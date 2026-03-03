@@ -20,5 +20,5 @@ Pull requests are welcome. For significant changes, please open an issue first t
 
 ---
 
-All code and artwork is licensed under the [Arc's License of Common Sense](/LICENSE.txt)
+All code and artwork is licensed under the [Arc's License of Common Sense](https://github.com/ArcAnc/ArcsLib/blob/master/LICENSE.txt)
 
