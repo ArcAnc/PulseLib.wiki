@@ -20,5 +20,5 @@ Pull requests are welcome. For significant changes, please open an issue first t
 
 ---
 
-All code and artwork is licensed under the [Arc's License of Common Sense](https://github.com/ArcAnc/ArcsLib/blob/master/LICENSE.txt)
+All code and artwork is licensed under the [![Static Badge](https://img.shields.io/badge/license-Arc's_License_of_Common_Sense-black?style=for-the-badge)](https://github.com/ArcAnc/ArcsLib/blob/master/LICENSE.txt)
 
