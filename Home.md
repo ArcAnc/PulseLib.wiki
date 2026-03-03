@@ -1,4 +1,6 @@
 <p align="center">
+<img width="256" height="256" alt="logo" src="https://github.com/user-attachments/assets/9946d4dc-16b5-4440-a235-8db6d48c3118" />
+<br>
 <a href="https://discord.gg/cwydhvYb2M">
 <img alt="Discord" src="https://img.shields.io/discord/483238590214701057?style=for-the-badge&logo=discord">
 </a>
@@ -13,7 +15,9 @@
 </a>
 </p>
 
+<p align="center">
 ArcLib is a lightweight, fast and powerful library to animate any possible objects in Minecraft. For now available for NeoForge mod loader and latest 26.1 game version. Our of the box it's supports animation stacking and resource reloading
+</p>
 
 ---
 
