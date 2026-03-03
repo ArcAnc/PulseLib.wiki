@@ -20,5 +20,5 @@ Pull requests are welcome. For significant changes, please open an issue first t
 
 ---
 
-License: 
+All code and artwork is licensed under the [Arc's License of Common Sense](/LICENSE.txt)
 
