@@ -21,7 +21,7 @@ ArcLib is a lightweight, fast and powerful library to animate any possible objec
 
 ---
 
-You can find installation here: 
+You can find installation [here](https://github.com/ArcAnc/ArcLib/wiki/Installation)
 
 ---
 
