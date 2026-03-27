@@ -1,10 +1,10 @@
 # Table of Content
-* [Full Video Tutorial](https://github.com/ArcAnc/PulseLib/wiki/4.-Basic#full-video-tutorial)
-* [Rigging](https://github.com/ArcAnc/PulseLib/wiki/4.-Basic#rigging)
-  - [Grouping](https://github.com/ArcAnc/PulseLib/wiki/4.-Basic#rigging)
-  - [Parenting and Pivots](https://github.com/ArcAnc/PulseLib/wiki/4.-Basic#parenting-and-pivots)
-* [Animating a Model in Blockbench](https://github.com/ArcAnc/PulseLib/wiki/4.-Basic#animating-a-model-in-blockbench)
-* [Exporting the Model](https://github.com/ArcAnc/PulseLib/wiki/4.-Basic#exporting-model)
+* [Full Video Tutorial](https://github.com/ArcAnc/PulseLib/wiki/Basic#full-video-tutorial)
+* [Rigging](https://github.com/ArcAnc/PulseLib/wiki/Basic#rigging)
+  - [Grouping](https://github.com/ArcAnc/PulseLib/wiki/Basic#rigging)
+  - [Parenting and Pivots](https://github.com/ArcAnc/PulseLib/wiki/Basic#parenting-and-pivots)
+* [Animating a Model in Blockbench](https://github.com/ArcAnc/PulseLib/wiki/Basic#animating-a-model-in-blockbench)
+* [Exporting the Model](https://github.com/ArcAnc/PulseLib/wiki/Basic#exporting-model)
 
 ## Full Video Tutorial
 
