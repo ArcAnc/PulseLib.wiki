@@ -21,11 +21,11 @@ PulseLib is a modern animation library for Minecraft designed to deliver high pe
 
 ---
 
-Installation instructions are available [here](https://github.com/ArcAnc/PulseLib/wiki/2.-Installation).
+Installation instructions are available [here](https://github.com/ArcAnc/PulseLib/wiki/Installation).
 
 ---
 
-To get started and explore the documentation, check it out [here](https://github.com/ArcAnc/PulseLib/wiki/3.-Getting-Started).
+To get started and explore the documentation, check it out [here](https://github.com/ArcAnc/PulseLib/wiki/Getting-Started).
 
 ---
 
