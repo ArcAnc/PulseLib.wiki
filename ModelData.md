@@ -78,4 +78,4 @@ This automatically sets the following paths:
 ```
 
 > [!NOTE]
-> Texture name in code and in blockbench should be same. For detailed breakdown about texture check this page: https://github.com/ArcAnc/PulseLib/wiki/Texture-Handling
+> Texture name in code and in blockbench should be same. For detailed breakdown about texture check this page: [Texture Handling](https://github.com/ArcAnc/PulseLib/wiki/Texture-Handling)
