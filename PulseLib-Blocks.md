@@ -12,8 +12,8 @@ For instructions on creating a BlockEntity in NeoForge, see [NeoForge](https://d
 ## Steps to Create a PulseLib Block
 
 Creating an animated PulseLib block involves five main steps:
-* [Creating your Blockbench Model](https://github.com/ArcAnc/PulseLib/wiki/4.-Basic#full-video-tutorial)
-* [Creating your Model Data](https://github.com/ArcAnc/PulseLib/wiki/5.-ModelData)
+* [Creating your Blockbench Model](https://github.com/ArcAnc/PulseLib/wiki/Basic#full-video-tutorial)
+* [Creating your Model Data](https://github.com/ArcAnc/PulseLib/wiki/ModelData)
 * Creating **block and blockentity classes**
 * Disable vanilla block rendering
 * Creating and register the blockentity renderer
