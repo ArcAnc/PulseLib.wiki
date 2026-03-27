@@ -9,8 +9,8 @@ While entities and blockentities can manage animations directly, items need to s
 ## Steps to Create a PulseLib Item
 
 Creating a PulseLib animatable item involves five main steps:
-1. [Creating your Blockbench Model](https://github.com/ArcAnc/PulseLib/wiki/4.-Basic)
-2. [Creating your Model Data](https://github.com/ArcAnc/PulseLib/wiki/5.-ModelData)
+1. [Creating your Blockbench Model](https://github.com/ArcAnc/PulseLib/wiki/Basic)
+2. [Creating your Model Data](https://github.com/ArcAnc/PulseLib/wiki/ModelData)
 3. Creating your item display json
 4. Creating your item class
 5. Creating and registering the item renderer
