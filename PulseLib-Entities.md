@@ -1,8 +1,8 @@
 ## Steps
 
 Creating a PulseLib entity requires the following steps:
-1. [Creating your Blockbench Model](https://github.com/ArcAnc/PulseLib/wiki/4.-Basic#full-video-tutorial)
-2. [Creating your P Model Data](https://github.com/ArcAnc/PulseLib/wiki/5.-ModelData)
+1. [Creating your Blockbench Model](https://github.com/ArcAnc/PulseLib/wiki/Basic#full-video-tutorial)
+2. [Creating your P Model Data](https://github.com/ArcAnc/PulseLib/wiki/ModelData)
 3. Creating your entity class
 4. Creating and registering your renderer
 
