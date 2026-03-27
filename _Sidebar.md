@@ -1,4 +1,3 @@
-Documentation
 Start
 [[Home]]
 [[Installation]]
