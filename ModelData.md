@@ -13,10 +13,10 @@ To create a new PModelData, create a class that extends or uses [PModelData](htt
 
 ```java
 new PModelData.Builder(ResourceLocation.fromNamespaceAndPath("test_mod", "glmodels/block/test_block.glb")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "textures/block/test_block/tube.png")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "textures/block/test_block/torus.png")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "textures/block/test_block/pyramid.png")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "textures/block/test_block/cube.png")).
+				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "block/test_block/tube")).
+				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "block/test_block/torus")).
+				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "block/test_block/pyramid")).
+				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "block/test_block/cube")).
 				build();
 ```
 
@@ -70,12 +70,12 @@ new DefaultBlockModelData.DefaultBlockModelDataBuilder(ResourceLocation.fromName
 This automatically sets the following paths:
 
 ```
-    Textures: textures/block/test_block/tube.png
-              textures/block/test_block/torus.png
-              textures/block/test_block/pyramid.png
-              textures/block/test_block/cube.png
+    Textures: block/test_block/tube
+              block/test_block/torus
+              block/test_block/pyramid
+              block/test_block/cube
     Model:    glmodels/block/testblock.glb
 ```
 
 > [!NOTE]
-> Texture name in code and in blockbench should be same
+> Texture name in code and in blockbench should be same. For detailed breakdown about texture check this page: https://github.com/ArcAnc/PulseLib/wiki/Texture-Handling
