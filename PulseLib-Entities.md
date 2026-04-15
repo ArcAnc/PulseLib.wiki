@@ -41,7 +41,7 @@ public class TestEntity extends Entity implements PAnimatable<TestEntity>
 			thenWait(20).
 			thenLoop("animation").
 			build();
-	private final PAnimationManager<TestEntity> animationManager = new PAnimationManager<>(this);
+	private final PAnimationManager<TestEntity> animationManager = PLibHelper.createManager(this);
 	
 	public TestEntity(EntityType<?> type, Level level)
 	{
@@ -49,7 +49,7 @@ public class TestEntity extends Entity implements PAnimatable<TestEntity>
 	}
 	
 	@Override
-	public PAnimationManager<TestEntity> getAnimationManager()
+	public PAnimationManager<TestEntity> getAnimationManager(AnimManagerKey key)
 	{
 		return this.animationManager;
 	}
@@ -57,11 +57,11 @@ public class TestEntity extends Entity implements PAnimatable<TestEntity>
 	@Override
 	public void registerAnimationControllers(PAnimationManager.PAnimationRegistrar<TestEntity> registrar)
 	{
-		registrar.add(new PAnimationController<>(state ->
+		registrar.add(() -> state ->
 		{
 			state.controller().play(ANIMATION);
 			return ControllerState.PLAY;
-		}));
+		});
 	}
 }
 ```
