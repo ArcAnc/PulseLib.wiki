@@ -116,7 +116,6 @@ public IClientItemExtensions registerClientExtension()
 ```java
 public class TestBlockItem extends BlockItem implements PItemAnimatable<TestBlockItem>
 {
-	private final PAnimationManager<TestBlockItem> animationManager = PLibHelper.createManager(this);
 	private final PRawAnimation idle = PRawAnimation.begin().
 			thenLoop("idle").
 			build();
@@ -127,15 +126,15 @@ public class TestBlockItem extends BlockItem implements PItemAnimatable<TestBloc
 	}
 	
 	@Override
-	public @NotNull PAnimationManager<TestBlockItem> getAnimationManager()
+	public @NotNull PAnimationManager<TestBlockItem> getAnimationManager(AnimManagerKey key)
 	{
-		return this.animationManager;
+		return SingletonAnimationManager.getManager(key, this);
 	}
 	
 	@Override
 	public void registerAnimationControllers(PAnimationManager.@NotNull PAnimationRegistrar<TestBlockItem> registrar)
 	{
-		registrar.add(new PAnimationController<>(state ->
+		registrar.add(() -> state ->
 		{
 			state.controller().play(this.idle);
 			return ControllerState.PLAY;
@@ -149,9 +148,9 @@ public class TestBlockItem extends BlockItem implements PItemAnimatable<TestBloc
 		{
 			private final TestBlockItemRenderer renderer = new TestBlockItemRenderer
 					(
-							new DefaultItemModelData.DefaultItemModelDataBuilder(Database.rl("test_block")).
-									addTexture(Database.rl("circle")).
-									addTexture(Database.rl("pyramid")).
+							new DefaultItemModelData.DefaultItemModelDataBuilder(ResourceLocation.fromNamespaceAndPath("example_mod", "test_block")).
+									addTexture(ResourceLocation.fromNamespaceAndPath("example_mod", "circle")).
+									addTexture(ResourceLocation.fromNamespaceAndPath("example_mod", "pyramid")).
 									build(),
 							RenderHelper.mc().getBlockEntityRenderDispatcher(),
 							RenderHelper.mc().getEntityModels()
