@@ -15,9 +15,9 @@ repositories {
 }
 
 dependencies {
-    // Example: minecraft: 1.21.1, pulselib: 1.0.3
+    // Example: minecraft: 1.21.1, pulselib: 1.0.7
     // Visit https://www.curseforge.com/minecraft/mc-mods/pulselib/files/all to get the latest version
-    implementation "curse.maven:pulselib-${pulselib_version}"
+    implementation "curse.maven:pulselib-${minecraft_version}-${pulselib_version}"
 }
 ```
 ## Using Modrinth
@@ -33,9 +33,9 @@ repositories {
 
 
 dependencies {
-  // Example: minecraft: 1.21.1, pulselib: 1.0.3
+  // Example: minecraft: 1.21.1, pulselib: 1.0.7
   // Visit https://modrinth.com/mod/pulselib/versions to get the latest version
-  implementation "maven.modrinth:pulselib:${pulselib_version}"
+  implementation "maven.modrinth:pulselib:${minecraft_version}-${pulselib_version}"
 }
 ```
 
