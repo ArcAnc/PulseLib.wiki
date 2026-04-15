@@ -87,7 +87,7 @@ public class ExampleBlockEntity extends BlockEntity implements ArcAnimatable<Exa
         @Override
         public void registerAnimationControllers(PAnimationManager.PAnimationRegistrar<ExampleBlockEntity> registrar)
         {
-		registrar.add(new PAnimationController<>(animatableState ->
+		registrar.add(() -> animatableState ->
 		{
 			ExampleBlockEntity blockEntity = animatableState.animatable();
 			PAnimationController<ExampleBlockEntity> controller = animatableState.controller();
@@ -101,11 +101,11 @@ public class ExampleBlockEntity extends BlockEntity implements ArcAnimatable<Exa
 				controller.stop();
 				return ControllerState.STOP;
 			}
-		}));
+		});
         }
     
 	@Override
-	public PAnimationManager<ExampleBlockEntity> getAnimationManager()
+	public PAnimationManager<ExampleBlockEntity> getAnimationManager(AnimManagerKey key)
 	{
 		return this.animationManager;
 	}
@@ -127,11 +127,11 @@ To render your blockentity in the world:
     {
         public ExampleBlockEntityRenderer(final EntityRendererProvider.Context context) 
         {
-		super(new DefaultBlockModelData.DefaultBlockModelDataBuilder(Database.rl("test_block")).
-				addTexture(Database.rl("tube_texture")).
-				addTexture(Database.rl("torus_texture")).
-				addTexture(Database.rl("pyramid_texture")).
-				addTexture(Database.rl("cube_texture")).
+		super(new DefaultBlockModelData.DefaultBlockModelDataBuilder(ResourceLocation.fromNamespaceAndPath("example_mod", "test_block")).
+				addTexture(ResourceLocation.fromNamespaceAndPath("example_mod", "tube_texture")).
+				addTexture(ResourceLocation.fromNamespaceAndPath("example_mod", "torus_texture")).
+				addTexture(ResourceLocation.fromNamespaceAndPath("example_mod", "pyramid_texture")).
+				addTexture(ResourceLocation.fromNamespaceAndPath("example_mod", "cube_texture")).
 				build(),
 				PRenderTypes.RenderTypeProvider :: trianglesTranslucent);
         }
