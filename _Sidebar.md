@@ -9,7 +9,7 @@ Basics
 * [[The Animation Controller]]
 
 In depth
-* [[PulseLib-Entities]]
+* [[PulseLib Entities]]
 * [[PulseLib Blocks]]
 * [[PulseLib Items]]
 
