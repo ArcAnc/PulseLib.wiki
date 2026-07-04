@@ -1,5 +1,3 @@
-# Animation Events
-
 PulseLib supports sound and particle events inside animations.
 
 Public event classes:
