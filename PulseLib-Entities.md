@@ -1,96 +1,82 @@
-## Steps
+Entities are the most natural fit for PulseLib: each entity already has its own lifetime, position, rotation, and tick state. The entity implements [`PAnimatable`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/animatable/PAnimatable.java), and [`PEntityRenderer`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/PEntityRenderer.java) renders the animated model.
 
-Creating a PulseLib entity requires the following steps:
-1. [Creating your Blockbench Model](https://github.com/ArcAnc/PulseLib/wiki/Basic#full-video-tutorial)
-2. [Creating your P Model Data](https://github.com/ArcAnc/PulseLib/wiki/ModelData)
-3. Creating your entity class
-4. Creating and registering your renderer
+Use entity controllers to translate gameplay state into animation state. Do not put rendering decisions into the AI goals or renderer when a controller can express the same rule cleanly.
 
-> Steps #1 and #2 are covered on their respective pages. This page focuses on steps #3 and #4.
+## Entity class
 
-## The Entity Class
-
-<details>
-<summary>Quick Summary</summary>
-
-* implement [PAnimatable](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/content/animatable/ArcAnimatable.java)
-* Override `getAnimationManager` and `registerAnimationControllers`
-* Create a `PAnimationManager` via `PLibHelper.createManager(this)` and return it in `getAnimationManager`
-* Add any controllers for your animations in `registerAnimationControllers`
-</details>
-To set up a PulseLib entity class:
-
-1. Implement `PAnimatable` - this makes your entity recognized as animatable. Override the required methods.
-2. Create `PAnimationManager` - stores your animatable instance for the renderer and other systems. Use:
+This example chooses attack, walk, or idle from normal entity state. The animation names must exist in the exported model.
 
 ```java
- private final PAnimationManager<TestEntity> animationManager = PLibHelper.createManager(this);
-```
-3. Override `getAnimationManager()` – return your cached animation manager instance. 
-4. Override `registerAnimationControllers` – define all animation controllers for your entity here.
+public class RobotEntity extends PathfinderMob implements PAnimatable<RobotEntity> {
+    private static final PRawAnimation WALK = PRawAnimation.begin().thenLoop("walk").build();
+    private static final PRawAnimation IDLE = PRawAnimation.begin().thenLoop("idle").build();
+    private static final PRawAnimation ATTACK = PRawAnimation.begin().thenPlay("attack").build();
 
-Once these steps are done, your entity class is ready, and you just need to define your animations in `registerAnimationControllers()`.
+    private final PAnimationManager<RobotEntity> manager = PLibHelper.createManager(this);
 
-## Example Entity Class
+    public RobotEntity(EntityType<? extends PathfinderMob> type, Level level) {
+        super(type, level);
+    }
 
-```java
-public class TestEntity extends Entity implements PAnimatable<TestEntity>
-{
-	private static final PRawAnimation ANIMATION = PRawAnimation.begin().
-			thenPlay("animation").
-			thenWait(20).
-			thenLoop("animation").
-			build();
-	private final PAnimationManager<TestEntity> animationManager = PLibHelper.createManager(this);
-	
-	public TestEntity(EntityType<?> type, Level level)
-	{
-		super(type, level);
-	}
-	
-	@Override
-	public PAnimationManager<TestEntity> getAnimationManager(AnimManagerKey key)
-	{
-		return this.animationManager;
-	}
-	
-	@Override
-	public void registerAnimationControllers(PAnimationManager.PAnimationRegistrar<TestEntity> registrar)
-	{
-		registrar.add(() -> state ->
-		{
-			state.controller().play(ANIMATION);
-			return ControllerState.PLAY;
-		});
-	}
+    @Override
+    public PAnimationManager<RobotEntity> getAnimationManager(AnimManagerKey key) {
+        return this.manager;
+    }
+
+    @Override
+    public void registerAnimationControllers(PAnimationManager.PAnimationRegistrar<RobotEntity> registrar) {
+        registrar.add("main", () -> state -> {
+            RobotEntity entity = state.animatable();
+            if (entity.swinging) {
+                state.controller().play(ATTACK);
+            } else {
+                state.controller().play(entity.walkAnimation.isMoving() ? WALK : IDLE);
+            }
+            return ControllerState.PLAY;
+        });
+    }
 }
 ```
 
-### The Renderer
+## Renderer
 
-To display your entity in-game, you need a renderer.
-
-With PulseLib:
-* Use `PEntityRenderer` instead of vanilla renderers.
-* No need to register model layers or mesh definitions.
-* The renderer uses your `PModelData` and render context directly.
-
-### Example Entity Renderer
+The renderer is mostly declarative: model data plus render type. Living entity rotation and scaling are handled by `PEntityRenderer`.
 
 ```java
-    public class TestEntityRenderer extends PEntityRenderer<TestEntity> {
-        public TestEntityRenderer(EntityRendererProvider.Context context) {
-            super(context, new DefaultEntityModelData.DefaultEntityModelDataBuilder(
-                           ResourceLocation.fromNamespaceAndPath("test_mod", "example_entity").
-                           addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "example_entity")), 
-                     PRenderTypes.RenderTypeProvider :: trianglesSolid);
-        }
+public class RobotRenderer extends PEntityRenderer<RobotEntity> {
+    public RobotRenderer(EntityRendererProvider.Context context) {
+        super(context,
+                new DefaultEntityModelData.DefaultEntityModelDataBuilder(
+                        ResourceLocation.fromNamespaceAndPath("examplemod", "robot")).build(),
+                PRenderTypes.RenderTypeProvider::trianglesSolid);
     }
+}
 ```
 
-> [!CAUTION]
-> PulseLib uses triangles for rendering instead of quads (vanilla).
-This means you cannot use vanilla `RenderType`. Use the provided [render types](https://github.com/ArcAnc/PulseLib/blob/3a7d2855e2ce10c4f0454c722e11e479534e22b8/src/main/java/com/arcanc/pulselib/util/PRenderTypes.java#L29) or create your own. Be aware, when you creating own `RenderType` you have to use this [vertex format](https://github.com/ArcAnc/PulseLib/blob/3a7d2855e2ce10c4f0454c722e11e479534e22b8/src/main/java/com/arcanc/pulselib/util/PRenderTypes.java#L147)
+Register it:
 
-> [!NOTE]
-> PulseLib uses [instanced rendering](https://ogldev.org/www/tutorial33/tutorial33.html) for entity rendering. Coz Minecraft **doesn't** support this type of rendering by default, PulseLib rendering all entities in own pipeline. It's a bit later, then vanilla pipeline. So, if you want add something custom to your model, you should use `preSubmit()` or `postSubmit()` methods. You can directly add something to `MultiBufferSource` to use vanilla rendering or use `PRenderQueue.submit()` to add something to PulseLib render pipeline.
+```java
+@SubscribeEvent
+public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    event.registerEntityRenderer(MyEntities.ROBOT.get(), RobotRenderer::new);
+}
+```
+
+## LivingEntity behavior
+
+For `LivingEntity`, `PEntityRenderer` follows several vanilla transforms so custom models behave like normal mobs:
+
+* Body rotation is applied from vanilla interpolation.
+* Death, sleeping, upside-down, and auto spin transforms are copied from vanilla-style behavior.
+* Entity scale is applied.
+* If the model has a bone named `head`, head yaw and pitch are applied to it.
+
+## Layers
+
+Use [`PEntityRenderLayer`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/PEntityRenderLayer.java) for extra model parts attached to entity bones: armor plates, backpacks, equipment, or conditional body parts. See [Entity Render Layers](Entity-Render-Layers).
+
+Classes used:
+
+* [`PEntityRenderer`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/PEntityRenderer.java)
+* [`DefaultEntityModelData`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/modelData/DefaultEntityModelData.java)
+* [`PAnimationController`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/animatable/PAnimationController.java)
