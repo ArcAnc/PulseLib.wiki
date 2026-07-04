@@ -2,16 +2,24 @@ Start
 * [[Home]]
 * [[Installation]]
 * [[Getting Started]]
-
-Basics
 * [[Basic]]
-* [[ModelData]]
-* [[The Animation Controller]]
 
-In depth
+Core API
+* [[ModelData]]
+* [[Animatables and Controllers]]
+* [[Animation Events]]
+* [[Renderers]]
+* [[Render Types and Queue]]
+* [[Textures and Emissive]]
+
+Guides
 * [[PulseLib Entities]]
 * [[PulseLib Blocks]]
 * [[PulseLib Items]]
+* [[Entity Render Layers]]
+* [[Armor and Attachments]]
+* [[GUI Rendering]]
 
-Specifics
-* [[Texture Handling]]
+Advanced
+* [[Model Loaders]]
+* [[API Reference]]
