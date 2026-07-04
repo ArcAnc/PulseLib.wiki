@@ -1,81 +1,73 @@
-`PModelData` is PulseLib’s way of linking your animatable’s GLB model files and textures.
+# ModelData
 
-With PulseLib, you can assign as many textures as you like to each model in your game.
+[`PModelData`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/modelData/PModelData.java) is the small object that tells a renderer, "this is the model file, and these are the textures the model should use."
 
-Every renderer in PulseLib requires a corresponding `PModelData`, so it’s essential to create one for each renderer you implement.
+It is deliberately separate from the renderer. That lets the same renderer logic stay simple while different blocks, items, entities, or layers point at different files. If a PulseLib model is invisible or has missing textures, `PModelData` is one of the first things to inspect.
 
-## Creating a new Model Data
+## Direct builder
 
-To create a new PModelData, create a class that extends or uses [PModelData](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/content/renderer/modelData/PModelData.java)
-
-<details>
-<summary>Example PModelData</summary>
+Use the direct builder when you already know the exact model path, or when you are using a folder layout that does not match PulseLib's default conventions.
 
 ```java
-new PModelData.Builder(ResourceLocation.fromNamespaceAndPath("test_mod", "glmodels/block/test_block.glb")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "block/test_block/tube")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "block/test_block/torus")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "block/test_block/pyramid")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "block/test_block/cube")).
-				build();
+PModelData data = new PModelData.Builder(
+        ResourceLocation.fromNamespaceAndPath("examplemod", "glmodels/block/crusher.glb"),
+        "")
+        .addTexture("body", ResourceLocation.fromNamespaceAndPath("examplemod", "block/crusher/body"))
+        .addTexture("glass", ResourceLocation.fromNamespaceAndPath("examplemod", "block/crusher/glass"))
+        .build();
 ```
 
-</details>
+Passing an empty `modelType` means "do not rewrite this path." Passing a non-empty type lets PulseLib ask the active model loader to build the conventional path.
 
-For convenience, PulseLib includes prebuilt default classes for most common model types: 
-* [DefaultBlockModelData](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/content/renderer/modelData/DefaultBlockModelData.java)
-* [DefaultItemModelData](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/content/renderer/modelData/DefaultItemModelData.java)
-* [DefaultEntityModelData](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/content/renderer/modelData/DefaultEntityModelData.java)
+## Default builders
 
-It is highly recommended to use these default classes whenever possible.
-
-## File Locations
-
-PulseLib requires that your models and textures reside in specific folders within your resources directory. This ensures that PulseLib can locate them automatically. You can organize subdirectories freely, as long as your PModelData points to the correct paths.
-
-### Models (.glb)
-
-Place your model files in:
-
-`resources/assets/<modid>/glmodels`
-
-### Textures (.png)
-
-Textures follow the standard Minecraft structure:
-
-`resources/assets/<modid>/textures`
-
-For models and textures any subfolders allowed
-
-## Defaulted Models
-
-PulseLib provides preconfigured PModelData classes for quick setup. Using them:
-* Saves time
-* Encourages consistent file organization
-
-<details>
-<summary>Click</summary>
+For normal mods, default builders are more pleasant because they keep model and texture layout consistent. You give them the short logical name, and they expand it into the resource-pack path.
 
 ```java
-new DefaultBlockModelData.DefaultBlockModelDataBuilder(ResourceLocation.fromNamespaceAndPath("test_mod", "test_block")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "tube")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "torus")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "pyramid")).
-				addTexture(ResourceLocation.fromNamespaceAndPath("test_mod", "cube")).
-				build();
+PModelData blockData = new DefaultBlockModelData.DefaultBlockModelDataBuilder(
+        ResourceLocation.fromNamespaceAndPath("examplemod", "crusher"))
+        .addTexture(ResourceLocation.fromNamespaceAndPath("examplemod", "body"))
+        .addTexture(ResourceLocation.fromNamespaceAndPath("examplemod", "glass"))
+        .build();
 ```
 
-</details>
+For the default glTF loader, the example resolves to:
 
-This automatically sets the following paths:
-
-```
-    Textures: block/test_block/tube
-              block/test_block/torus
-              block/test_block/pyramid
-              block/test_block/cube
-    Model:    glmodels/block/testblock.glb
+```text
+Model:    assets/examplemod/glmodels/block/crusher.glb
+Textures: assets/examplemod/textures/block/crusher/body.png
+          assets/examplemod/textures/block/crusher/glass.png
 ```
 
-> [!NOTE]
-> Texture name in code and in blockbench should be same. For detailed breakdown about texture check this page: [Texture Handling](https://github.com/ArcAnc/PulseLib/wiki/Texture-Handling)
+Available default builders:
+
+* [`DefaultBlockModelData`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/modelData/DefaultBlockModelData.java)
+* [`DefaultItemModelData`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/modelData/DefaultItemModelData.java)
+* [`DefaultEntityModelData`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/modelData/DefaultEntityModelData.java)
+* [`DefaultEntityLayerModelData`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/modelData/DefaultEntityLayerModelData.java)
+
+## Texture name resolution
+
+`PModelData.getTextureByName(name)` first checks explicit mappings added with `addTexture`. If a texture was not registered explicitly, PulseLib asks [`PModelCache.resolveTextureLocation`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/PModelCache.java) to infer a path from the model path and texture name.
+
+That fallback is useful, but explicit names are easier to debug. Keep Blockbench/glTF texture names aligned with the names you add through `PModelData`, especially on models with several materials.
+
+## Gecko model data
+
+PulseLib can load Gecko-style JSON models through [`PGeckoModelLoader`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/data/PGeckoModelLoader.java), but the default registered loader in `PModelCache` is glTF. Register the Gecko loader before client resources reload if your mod needs Gecko paths:
+
+```java
+PModelCache.registerModelLoader(PGeckoModelLoader.INSTANCE);
+
+PModelData data = new DefaultEntityModelData.DefaultEntityModelDataBuilder(
+        ResourceLocation.fromNamespaceAndPath("examplemod", "robot"),
+        PGeckoModelLoader.INSTANCE.id())
+        .build();
+```
+
+Classes used:
+
+* [`PModelData`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/modelData/PModelData.java)
+* [`PModelCache`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/PModelCache.java)
+* [`PGltfModelLoader`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/data/PGltfModelLoader.java)
+* [`PGeckoModelLoader`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/data/PGeckoModelLoader.java)
