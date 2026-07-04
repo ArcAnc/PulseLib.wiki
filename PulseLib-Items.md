@@ -1,59 +1,14 @@
-## Pre-word
+Items need a slightly different setup from entities and block entities. Minecraft creates one `Item` object for the item type, but the player can hold many `ItemStack`s of that type. If animation state lived directly on the item object, every stack would share the same animation.
 
-Unlike entities or blockentities, *items in Minecraft only have a single instance per type*, which means PulseLib animations for items must be handled differently.
+PulseLib handles this by using [`AnimManagerKey`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/animatable/AnimManagerKey.java) and [`SingletonAnimationManager`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/animatable/singleton/SingletonAnimationManager.java). The item still implements [`PItemAnimatable`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/animatable/PItemAnimatable.java), but the actual manager is resolved per key.
 
-While entities and blockentities can manage animations directly, items need to sync with their corresponding animatable state.
+## Item model JSON
 
-> Make sure to carefully follow the examples below to understand these differences
+Create a vanilla item model file. This is not the animated model; it tells Minecraft to use the custom item renderer.
 
-## Steps to Create a PulseLib Item
-
-Creating a PulseLib animatable item involves five main steps:
-1. [Creating your Blockbench Model](https://github.com/ArcAnc/PulseLib/wiki/Basic)
-2. [Creating your Model Data](https://github.com/ArcAnc/PulseLib/wiki/ModelData)
-3. Creating your item display json
-4. Creating your item class
-5. Creating and registering the item renderer
-
-> Steps #1 and #2 will not be covered on this page, instead visit their respective links for info. This page will focus on steps #3, #4, and #5
-
-## The Item Class
-
-<details>
-<summary>Quick Summary</summary>
-
-1. Implement [PItemAnimatable](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/content/animatable/PItemAnimatable.java)
-2. Override `getAnimationManager()`, `registerAnimationControllers()` and `registerClientExtension`
-3. Instantiate a new `PAnimationManager` via `PLibHelper.createManager(this)` at the top of your item class and return it in `getAnimationManager`.
-4. Add animation controllers in `registerAnimationControllers`
-5. Reference your renderer in `registerClientExtension`
-
-</details>
-
-### Steps to set up a PulseLib item class:
-
-1. Implement `PItemAnimatable` – this interface marks the item as animatable and integrates it with PulseLib systems.
-2. Create a `PAnimationManager` instance for your item to track its animation state:
-
-```java
-private final PAnimationManager<TestBlockItem> animationManager = PLibHelper.createManager(this);
+```text
+assets/<modid>/models/item/<item>.json
 ```
-
-3. Override `getAnimationManager()` – return the cached manager instance.
-4. Override `registerAnimationControllers()` – define all animations for your item.
-5. Override `registerClientExtension()` – this is how the item tells the client to use your custom renderer.
-
-## The Item Display Json
-
-Items in Minecraft require a display JSON file in:
-
-```
-assets/<modid>/models/item
-```
-
-This file controls rotation, scale, and position when rendering. For PulseLib items, the JSON signals the game to use PulseLib rendering instead of vanilla.
-
-### Example item display json
 
 ```json
 {
@@ -61,106 +16,76 @@ This file controls rotation, scale, and position when rendering. For PulseLib it
 }
 ```
 
-> The `builtin/entity` parent enables PulseLib to render the item as a fully animatable object.
+## Item class
 
-## The Renderer
-
-Item renderers in PulseLib require a bit more setup than block or entity renderers.
-
-1. Create a class that extends `PItemRenderer`.
-2. Pass in your `PModelData` along with render context:
+The important part here is `getAnimationManager`. Use the key passed into the method, not a single field shared by every stack.
 
 ```java
-    public class ExampleItemRenderer extends PItemRenderer<ExampleItem> 
-    {
-        public ExampleItemRenderer(PModelData modelData, BlockEntityRenderDispatcher blockEntityRenderDispatcher, EntityModelSet entityModelSet)
-        {
-            super(modelData, PRenderTypes.RenderTypeProvider :: trianglesSolid, blockEntityRenderDispatcher, entityModelSet);
-        }
+public class WandItem extends Item implements PItemAnimatable<WandItem> {
+    private static final PRawAnimation IDLE = PRawAnimation.begin()
+            .thenLoop("idle")
+            .build();
+
+    public WandItem(Properties properties) {
+        super(properties);
     }
-```
 
-> [!CAUTION]
-> PulseLib using triangles for renderer, not quad as vanilla and custom [vertex format](https://github.com/ArcAnc/PulseLib/blob/3a7d2855e2ce10c4f0454c722e11e479534e22b8/src/main/java/com/arcanc/pulselib/util/PRenderTypes.java#L147). That's means you can't use vanilla `RenderType`. You can use already present [render types](https://github.com/ArcAnc/PulseLib/blob/3a7d2855e2ce10c4f0454c722e11e479534e22b8/src/main/java/com/arcanc/pulselib/util/PRenderTypes.java#L29) or create your own render type.
+    @Override
+    public PAnimationManager<WandItem> getAnimationManager(AnimManagerKey key) {
+        return SingletonAnimationManager.getManager(key, this);
+    }
 
-## Registering the Renderer
+    @Override
+    public void registerAnimationControllers(PAnimationManager.PAnimationRegistrar<WandItem> registrar) {
+        registrar.add("idle", () -> state -> {
+            state.controller().play(IDLE);
+            return ControllerState.PLAY;
+        });
+    }
 
-PulseLib implements a dynamic render retrieval system for items. To register your item renderer:
+    @Override
+    public IClientItemExtensions registerClientExtension() {
+        return new IClientItemExtensions() {
+            private final WandRenderer renderer = new WandRenderer(
+                    Minecraft.getInstance().getBlockEntityRenderDispatcher(),
+                    Minecraft.getInstance().getEntityModels());
 
-1.Override `registerClientExtension()`.
-2. Return a new instance of `IClientItemExtensions`, with your custom renderer cached inside.
-
-```java
-@Override
-public IClientItemExtensions registerClientExtension()
-{
-    return new IClientItemExtensions()
-    {
-        private final TestBlockItemRenderer renderer = new TestBlockItemRenderer(
-                          new DefaultItemModelData.DefaultItemModelDataBuilder(Database.rl("test_block")).
-                              addTexture(Database.rl("circle")).
-                              addTexture(Database.rl("pyramid")).
-                              build(),
-                          RenderHelper.mc().getBlockEntityRenderDispatcher(),
-                          RenderHelper.mc().getEntityModels());
-        @Override
-        public @NotNull TestBlockItemRenderer getCustomRenderer()
-        {
-            return this.renderer;
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return this.renderer;
+            }
         };
+    }
 }
 ```
 
-# Example Item Class
+## Renderer
+
+The renderer points at the GLB model and selects a PulseLib render type. It also receives the vanilla dispatcher/model-set objects required by `BlockEntityWithoutLevelRenderer`.
 
 ```java
-public class TestBlockItem extends BlockItem implements PItemAnimatable<TestBlockItem>
-{
-	private final PRawAnimation idle = PRawAnimation.begin().
-			thenLoop("idle").
-			build();
-	
-	public TestBlockItem(Block block, Properties properties)
-	{
-		super(block, properties);
-	}
-	
-	@Override
-	public @NotNull PAnimationManager<TestBlockItem> getAnimationManager(AnimManagerKey key)
-	{
-		return SingletonAnimationManager.getManager(key, this);
-	}
-	
-	@Override
-	public void registerAnimationControllers(PAnimationManager.@NotNull PAnimationRegistrar<TestBlockItem> registrar)
-	{
-		registrar.add(() -> state ->
-		{
-			state.controller().play(this.idle);
-			return ControllerState.PLAY;
-		}));
-	}
-	
-	@Override
-	public IClientItemExtensions registerClientExtension()
-	{
-		return new IClientItemExtensions()
-		{
-			private final TestBlockItemRenderer renderer = new TestBlockItemRenderer
-					(
-							new DefaultItemModelData.DefaultItemModelDataBuilder(ResourceLocation.fromNamespaceAndPath("example_mod", "test_block")).
-									addTexture(ResourceLocation.fromNamespaceAndPath("example_mod", "circle")).
-									addTexture(ResourceLocation.fromNamespaceAndPath("example_mod", "pyramid")).
-									build(),
-							RenderHelper.mc().getBlockEntityRenderDispatcher(),
-							RenderHelper.mc().getEntityModels()
-					);
-			@Override
-			public @NotNull TestBlockItemRenderer getCustomRenderer()
-			{
-				return this.renderer;
-			}
-		};
-	}
+public class WandRenderer extends PItemRenderer<WandItem> {
+    public WandRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher,
+                        EntityModelSet entityModelSet) {
+        super(new DefaultItemModelData.DefaultItemModelDataBuilder(
+                        ResourceLocation.fromNamespaceAndPath("examplemod", "wand"))
+                        .build(),
+                PRenderTypes.RenderTypeProvider::trianglesSolid,
+                blockEntityRenderDispatcher,
+                entityModelSet);
+    }
 }
 ```
+
+PulseLib automatically registers item client extensions for items that implement `PItemAnimatable`, so you do not need a separate client extension event for the common case.
+
+## Stack-specific state
+
+`AnimManagerKey.of(ItemStack)` uses item id, stack count, and component data. If your item animation should differ by custom data, store it in item components so the key changes. If two stacks have identical key data, they can reuse the same cached manager.
+
+Classes used:
+
+* [`PItemAnimatable`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/animatable/PItemAnimatable.java)
+* [`PItemRenderer`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/PItemRenderer.java)
+* [`SingletonAnimationManager`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/animatable/singleton/SingletonAnimationManager.java)
+* [`DefaultItemModelData`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/content/renderer/modelData/DefaultItemModelData.java)
