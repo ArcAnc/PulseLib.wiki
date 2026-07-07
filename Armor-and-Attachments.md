@@ -1,89 +1,101 @@
-The attachment system is for cases where you do not want to replace the whole entity renderer. A player, zombie, cow, or custom living entity can keep its normal vanilla renderer, while PulseLib draws extra animated model parts on top of selected `ModelPart` anchors.
+The attachment system is for cases where you do not want to replace the whole entity renderer. A player, zombie, cow, or custom living entity can keep its normal vanilla renderer, while PulseLib draws extra animated model parts on selected `ModelPart` anchors.
 
-This is especially useful for custom armor, tails, backpacks, masks, equipment on arms, or other accessories. The system can also hide vanilla armor for a slot and render first-person arm attachments.
+This is useful for custom armor, tails, backpacks, masks, equipment on arms, or other accessories. Definitions can be tied to an item stack, registered globally for living entities, hide vanilla armor for a slot, and render first-person arm attachments.
 
 Important classes:
 
-* [`PulseLivingDefinition`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PulseLivingDefinition.java)
-* [`PulseLivingAttachment`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PulseLivingAttachment.java)
-* [`PulseLivingAttachments`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PulseLivingAttachments.java)
-* [`PulseArmorDefinition`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PulseArmorDefinition.java)
-* [`PulseArmorAttachment`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PulseArmorAttachment.java)
-* [`PulseArmorModels`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PulseArmorModels.java)
-* [`PLivingAttachmentLayer`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PLivingAttachmentLayer.java)
-* [`PHumanoidAttachmentLayer`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PHumanoidAttachmentLayer.java)
+* [`PLivingAttachmentDefinition`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PLivingAttachmentDefinition.java)
+* [`PLivingAttachments`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PLivingAttachments.java)
+* [`PLivingAttachmentSource`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PLivingAttachmentSource.java)
+* [`PLivingAttachmentSources`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PLivingAttachmentSources.java)
+* [`PAttachmentBinding`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PAttachmentBinding.java)
+* [`PAttachmentAnchor`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PAttachmentAnchor.java)
+* [`PAttachmentAnchorResolvers`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PAttachmentAnchorResolvers.java)
+* [`PTransform`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PTransform.java)
+* [`PHumanoidAnchors`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/humanoid/PHumanoidAnchors.java)
+* [`PHumanoidBindings`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/humanoid/PHumanoidBindings.java)
+* [`PLivingAttachmentLayer`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PLivingAttachmentLayer.java)
+* [`PHumanoidAttachmentLayer`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/humanoid/PHumanoidAttachmentLayer.java)
+* [`PArmorClientExtensions`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/humanoid/armor/PArmorClientExtensions.java)
 
-PulseLib registers render layers for players and living entities automatically through [`PLibArmorHandler`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PLibArmorHandler.java).
+PulseLib adds attachment render layers for players and living entities automatically through [`PLibArmorHandler`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/humanoid/armor/PLibArmorHandler.java). Attachment definitions should be contributed on the mod event bus through [`PulseLibEvents.AttachmentRegistrationEvent`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/content/event/PulseLibEvents.java).
 
 ## Armor item example
 
-Armor is the most direct use case: register a definition from the item constructor, say which vanilla slot owns it, and map PulseLib bones to humanoid anchors.
+Armor is the most direct use case: register a living attachment definition for the armor item, say which equipment slot owns it, and map PulseLib bones to humanoid anchors.
 
 ```java
-public class ExampleHelmetItem extends ArmorItem {
-    public ExampleHelmetItem(Holder<ArmorMaterial> material, Properties properties) {
-        super(material, Type.HELMET, properties);
-
-        PulseArmorModels.register(this, new PulseArmorDefinition(
-                new PModelData.Builder(
-                        ResourceLocation.fromNamespaceAndPath("examplemod", "armor/example_helmet"),
-                        "entity").build(),
-                EquipmentSlot.HEAD,
-                List.of(PulseArmorAttachment.builder(
-                                EquipmentSlot.HEAD,
-                                PulseHumanoidAnchors.HEAD,
-                                "helmet")
-                        .scale(1.0f)
-                        .build()),
-                true));
+@Mod.EventBusSubscriber(modid = ExampleMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ExampleClientEvents {
+    @SubscribeEvent
+    public static void registerAttachments(PulseLibEvents.AttachmentRegistrationEvent event) {
+        event.registration().registerLiving(MyItems.EXAMPLE_HELMET.get(),
+                new PLivingAttachmentDefinition(
+                        new PModelData.Builder(
+                                ResourceLocation.fromNamespaceAndPath("examplemod", "armor/example_helmet"),
+                                "entity").build(),
+                        PLivingAttachmentSources.equipmentSlot(EquipmentSlot.HEAD),
+                        List.of(PHumanoidBindings.head("helmet")),
+                        PLivingMeshRenderResolvers.defaultLit(),
+                        true));
     }
 }
 ```
 
-For glTF this model path resolves to:
+For the default glTF loader this model path resolves to:
 
 ```text
 assets/examplemod/glmodels/entity/armor/example_helmet.glb
 ```
 
-`hideVanilla = true` makes [`PulseArmorClientExtensions`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PulseArmorClientExtensions.java) return an empty armor model for that armor slot. Use it when the PulseLib model fully replaces the vanilla armor layer.
+`hideVanilla = true` makes `PArmorClientExtensions` hide the vanilla armor model for matching equipment slots. Use it when the PulseLib model fully replaces the vanilla armor layer.
 
 ## General attachment item
 
 Attachments are not limited to armor slots. A held item can render a tail, an amulet can render on the body, or a global definition can render on an entity even without a specific item stack.
 
 ```java
-public class TailItem extends Item {
-    public TailItem(Properties properties) {
-        super(properties);
-
-        PulseLivingAttachments.register(this, new PulseLivingDefinition(
+event.registration().registerLiving(MyItems.TAIL.get(),
+        new PLivingAttachmentDefinition(
                 new PModelData.Builder(
                         ResourceLocation.fromNamespaceAndPath("examplemod", "attachment/tail"),
                         "entity").build(),
-                PulseLivingAttachmentSource.hand(),
-                List.of(PulseLivingAttachment.builder(PulseHumanoidAnchors.BODY, "tail")
-                        .offset(0.0f, -0.2f, 0.4f)
-                        .rotation(90.0f, 0.0f, 0.0f)
-                        .scale(1.0f)
-                        .build())));
-    }
-}
+                PLivingAttachmentSources.hand(),
+                List.of(PHumanoidBindings.bind(
+                        PHumanoidAnchors.BODY,
+                        "tail",
+                        PTransform.of(
+                                new Vector3f(0.0f, -0.2f, 0.4f),
+                                new Vector3f(90.0f, 0.0f, 0.0f),
+                                new Vector3f(1.0f, 1.0f, 1.0f)))),
+                PLivingMeshRenderResolvers.defaultLit(),
+                false));
 ```
 
-`PulseLivingAttachmentSource` controls when a definition renders. This keeps the definition reusable: the same model can render only in a hand, only in a slot, or only when an entity predicate passes.
+`PLivingAttachmentSource` controls when a definition renders. Built-in factories:
 
 ```java
-PulseLivingAttachmentSource.anyEquipmentSlot();
-PulseLivingAttachmentSource.equipmentSlot(EquipmentSlot.HEAD);
-PulseLivingAttachmentSource.hand();
-PulseLivingAttachmentSource.entityPredicate(entity -> entity.isCrouching());
-PulseLivingAttachmentSource.equipmentSlotPredicate(EquipmentSlot.CHEST, entity -> entity.isAlive());
+PLivingAttachmentSources.anyEquipmentSlot();
+PLivingAttachmentSources.equipmentSlot(EquipmentSlot.HEAD);
+PLivingAttachmentSources.hand();
+PLivingAttachmentSources.entityPredicate(entity -> entity.isCrouching());
+PLivingAttachmentSources.equipmentSlotPredicate(EquipmentSlot.CHEST, entity -> entity.isAlive());
+```
+
+Global attachments use the same definition type:
+
+```java
+event.registration().registerGlobalLiving(new PLivingAttachmentDefinition(
+        MODEL_DATA,
+        PLivingAttachmentSources.entityPredicate(entity -> entity.isInvisible()),
+        List.of(PHumanoidBindings.body("aura")),
+        PLivingMeshRenderResolvers.defaultLit(),
+        false));
 ```
 
 ## Humanoid anchors
 
-Built-in anchors from [`PulseHumanoidAnchors`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PulseHumanoidAnchors.java):
+Built-in anchors from [`PHumanoidAnchors`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/humanoid/PHumanoidAnchors.java):
 
 * `HEAD`
 * `HAT`
@@ -93,26 +105,54 @@ Built-in anchors from [`PulseHumanoidAnchors`](https://github.com/ArcAnc/PulseLi
 * `RIGHT_LEG`
 * `LEFT_LEG`
 
-## Custom anchors
-
-Register anchors for custom vanilla `EntityModel` classes through [`PulseAttachmentAnchorResolvers`](https://github.com/ArcAnc/PulseLib/blob/master/src/main/java/com/arcanc/pulselib/util/armor/PulseAttachmentAnchorResolvers.java):
+Use [`PHumanoidBindings`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/humanoid/PHumanoidBindings.java) for common bindings:
 
 ```java
-public static final PulseAttachmentAnchor SHELL =
-        PulseAttachmentAnchor.of(ResourceLocation.fromNamespaceAndPath("examplemod", "shell"));
+PHumanoidBindings.head("helmet");
+PHumanoidBindings.body("chest");
+PHumanoidBindings.rightArm("right_arm");
+PHumanoidBindings.leftLeg("left_leg");
+```
+
+Use `PHumanoidBindings.bind(anchor, bone, transform)` when you need offset, rotation, or scale. `PTransform.of` accepts offset, Euler rotation in degrees, and scale vectors.
+
+## Custom anchors
+
+Register anchors for custom vanilla `EntityModel` classes through [`PAttachmentAnchorResolvers`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PAttachmentAnchorResolvers.java):
+
+```java
+public static final PAttachmentAnchor SHELL =
+        PAttachmentAnchor.of(ResourceLocation.fromNamespaceAndPath("examplemod", "shell"));
 
 public static void registerAnchors() {
-    PulseAttachmentAnchorResolvers.register(MyEntityModel.class, SHELL,
+    PAttachmentAnchorResolvers.register(MyEntityModel.class, SHELL,
             (entity, model) -> ((MyEntityModel<?>) model).shell);
 }
 ```
 
-## Animated attachments
+## Custom mesh rendering
 
-`PulseLivingDefinition` can supply standalone controllers. This is useful when the attachment is not itself an item/entity/block entity implementing `PAnimatable`.
+Each definition takes a [`PLivingMeshRenderResolver`](https://github.com/ArcAnc/PulseLib/blob/1.21.1/src/main/java/com/arcanc/pulselib/util/attachments/PLivingMeshRenderResolver.java). The resolver receives the living entity, stack, baked bone, baked mesh, inherited render context, and partial tick.
 
 ```java
-PulseLivingDefinition.ControllerProvider provider = (entity, stack, model, partialTick) -> {
+PLivingMeshRenderResolver resolver = (entity, stack, bone, mesh, inherited, partialTick) -> {
+    int color = stack.hasFoil() ? 0xFF80FFFF : inherited.color();
+    return new PMeshRenderContext(
+            inherited.renderType(),
+            color,
+            inherited.packedLight(),
+            inherited.packedOverlay());
+};
+```
+
+Use `PLivingMeshRenderResolvers.defaultLit()` or `inherited()` when you do not need per-mesh overrides.
+
+## Animated attachments
+
+`PLivingAttachmentDefinition` can supply standalone controllers. This is useful when the attachment is not itself an item/entity/block entity implementing `PAnimatable`.
+
+```java
+PLivingAttachmentDefinition.ControllerProvider provider = (entity, stack, model, partialTick) -> {
     PAnimationController<MyAttachmentAnimatable> controller =
             new PAnimationController<>("idle", state -> {
                 state.controller().play(IDLE);
